@@ -1,8 +1,9 @@
-
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { logger } from 'hono/logger'
 import { env } from './env'
+import { authRoutes } from './modules/auth/auth.routes'
+import { authMiddleware, type AuthEnv } from './middlewares/auth.middleware'
 
 const app = new Hono()
 
@@ -23,6 +24,15 @@ app.get('/health', (c) => {
     timestamp: new Date().toISOString(),
   })
 })
+
+app.route('/auth', authRoutes)
+
+const protectedApp = new Hono<AuthEnv>()
+protectedApp.use('*', authMiddleware)
+protectedApp.get('/me', (c) => {
+  return c.json({ userId: c.get('userId') })
+})
+app.route('/', protectedApp)
 
 app.onError((err, c) => {
   console.error('[API Error]:', err)
