@@ -3,6 +3,7 @@ import { cors } from 'hono/cors'
 import { logger } from 'hono/logger'
 import { env } from './env'
 import { authRoutes } from './modules/auth/auth.routes'
+import { goalsRoutes } from './modules/goals/goals.routes'
 import { authMiddleware, type AuthEnv } from './middlewares/auth.middleware'
 
 const app = new Hono()
@@ -26,6 +27,7 @@ app.get('/health', (c) => {
 })
 
 app.route('/auth', authRoutes)
+app.route('/goals', goalsRoutes)
 
 const protectedApp = new Hono<AuthEnv>()
 protectedApp.use('*', authMiddleware)
