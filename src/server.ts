@@ -4,6 +4,11 @@ import { logger } from 'hono/logger'
 import { env } from './env'
 import { authRoutes } from './modules/auth/auth.routes'
 import { goalsRoutes } from './modules/goals/goals.routes'
+import { weeksRoutes } from './modules/weeks/weeks.routes'
+import {
+  completionsRoutes,
+  goalCompletionsSubRoutes,
+} from './modules/completions/completions.routes'
 import { authMiddleware, type AuthEnv } from './middlewares/auth.middleware'
 
 const app = new Hono()
@@ -28,6 +33,9 @@ app.get('/health', (c) => {
 
 app.route('/auth', authRoutes)
 app.route('/goals', goalsRoutes)
+app.route('/goals', goalCompletionsSubRoutes)
+app.route('/weeks', weeksRoutes)
+app.route('/completions', completionsRoutes)
 
 const protectedApp = new Hono<AuthEnv>()
 protectedApp.use('*', authMiddleware)
